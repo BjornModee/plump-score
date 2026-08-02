@@ -15,10 +15,14 @@ import Layout from '../layouts/Layout.astro';
     <h2>Så går en runda till</h2>
     <ol>
       <li>Givaren delar ut lika många kort till alla. Första rundan tio kort, sedan ett färre varje runda ned till ett.</li>
+      <li>
+        Spelaren till vänster om givaren sitter i <strong>förhand</strong> — den säger sitt bud
+        först och spelar ut till första sticket. Appen visar vem det är varje runda.
+      </li>
       <li>Alla säger sitt <strong>bud</strong>: hur många stick de tänker ta.</li>
       <li>Rundan spelas.</li>
       <li>Antalet tagna <strong>stick</strong> skrivs upp och poängen räknas.</li>
-      <li>Given går ett steg medsols.</li>
+      <li>Given går ett steg medsols, och förhanden med den.</li>
     </ol>
 
     <h2>Poäng</h2>
@@ -44,16 +48,34 @@ import Layout from '../layouts/Layout.astro';
         <tr><th>Regel</th><th>Alternativ</th></tr>
       </thead>
       <tbody>
+        <tr><td>Rätt bud</td><td>10 + antal stick (bud 3 → 13 p), eller 10 per stick (bud 3 → 30 p)</td></tr>
         <tr><td>Klarat nollbud</td><td>10 p, 5 p eller valfritt antal</td></tr>
         <tr><td>Missat bud</td><td>0 p + plump, eller minuspoäng per stick fel</td></tr>
-        <tr><td>Kortstege</td><td>10→1, 10→1→10, eller egen start</td></tr>
+        <tr><td>Kortstege</td><td>Valfri start, nedåt till 1 eller ned och upp igen</td></tr>
         <tr><td>Givarens bud</td><td>Varning när buden går jämnt ut</td></tr>
       </tbody>
     </table>
+
+    <h3>Hur många kort kan man börja på?</h3>
     <p>
-      Med 6 spelare börjar stegen på 8 kort och med 7 spelare på 7 — annars räcker
-      inte leken. Appen räknar ut stegen åt dig.
+      Så många som leken räcker till — du bestämmer. Appen räknar efter: antalet
+      spelare gånger antalet kort måste rymmas i 52. Två spelare kan alltså starta
+      på 26 kort, medan sju spelare får nöja sig med 7.
     </p>
+    <table>
+      <thead>
+        <tr><th>Spelare</th><th>Max kort i första rundan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2</td><td>26</td></tr>
+        <tr><td>3</td><td>17</td></tr>
+        <tr><td>4</td><td>13</td></tr>
+        <tr><td>5</td><td>10</td></tr>
+        <tr><td>6</td><td>8</td></tr>
+        <tr><td>7</td><td>7</td></tr>
+      </tbody>
+    </table>
+    <p>Föreslaget värde är 10 kort, eller taket ovan om leken inte räcker så långt.</p>
 
     <h2>Appen stoppar dig aldrig</h2>
     <p>

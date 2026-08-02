@@ -1,4 +1,5 @@
 import { Stepper } from './Stepper';
+import { forehandIndexFor } from '../game/ladder';
 import { allSet, sumOf } from '../game/score';
 import type { Action } from '../game/reducer';
 import type { Game } from '../game/types';
@@ -14,16 +15,18 @@ export function BidPhase({ game, dispatch }: Props) {
   const bidSum = sumOf(round, 'bid');
   const ready = allSet(round, game.players, 'bid');
   const evenBids = game.variant.dealerRuleWarning && ready && bidSum === round.cardCount;
+  const forehand = forehandIndexFor(round.dealerIndex, game.players.length);
 
   return (
     <>
       <div class="round-head">
         <div class="round-head__meta">
           <strong>Runda {index + 1} av {game.rounds.length}</strong>
-          <span>Lägg bud — hur många stick tar du?</span>
+          <span>{game.players[forehand]?.name} börjar bjuda</span>
         </div>
         <div class="round-head__cards" aria-label={`${round.cardCount} kort`}>
-          {round.cardCount}
+          <b>{round.cardCount}</b>
+          <span>kort</span>
         </div>
       </div>
 
@@ -34,9 +37,10 @@ export function BidPhase({ game, dispatch }: Props) {
             <div class={bid === null ? 'prow' : 'prow prow--done'} key={player.id}>
               <div class="prow__id">
                 <span class="prow__name">{player.name}</span>
-                {seat === round.dealerIndex && (
+                {(seat === round.dealerIndex || seat === forehand) && (
                   <span class="prow__sub">
-                    <span class="badge">Given</span>
+                    {seat === round.dealerIndex && <span class="badge">Given</span>}
+                    {seat === forehand && <span class="badge badge--forehand">Förhand</span>}
                   </span>
                 )}
               </div>

@@ -77,7 +77,8 @@ export function ResultPhase({ game, dispatch }: Props) {
           <span>Hur många stick tog var och en?</span>
         </div>
         <div class="round-head__cards" aria-label={`${round.cardCount} kort`}>
-          {round.cardCount}
+          <b>{round.cardCount}</b>
+          <span>kort</span>
         </div>
       </div>
 

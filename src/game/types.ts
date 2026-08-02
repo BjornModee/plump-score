@@ -2,10 +2,15 @@ export type PlayerId = string;
 
 export type MissScoring = 'plump' | 'minus';
 
+/** How a made bid pays: 10 + tricks, or 10 per trick (bid 3 → 30). */
+export type ExactScoring = 'plus' | 'times';
+
 /** How the card ladder is built from the starting card count. */
 export type LadderMode = 'down' | 'downUp';
 
 export type Variant = {
+  /** How a made bid above zero is paid. */
+  exactScoring: ExactScoring;
   /** Points for a successful zero bid. */
   zeroBidPoints: number;
   /** What happens when a bid is missed. */
@@ -42,6 +47,7 @@ export type Game = {
 };
 
 export const DEFAULT_VARIANT: Omit<Variant, 'ladder'> = {
+  exactScoring: 'plus',
   zeroBidPoints: 10,
   missScoring: 'plump',
   minusPerTrick: 3,

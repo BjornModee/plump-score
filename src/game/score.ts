@@ -7,7 +7,10 @@ import type { Entry, Game, PlayerId, Round, Variant } from './types';
  */
 export function scoreEntry(bid: number, tricks: number, variant: Variant): number {
   if (bid === tricks) {
-    return bid === 0 ? variant.zeroBidPoints : 10 + tricks;
+    if (bid === 0) return variant.zeroBidPoints;
+    // 'times' pays 10 per trick: bid 3 → 30. Games saved before this rule
+    // existed have no exactScoring and keep the original 10 + tricks.
+    return variant.exactScoring === 'times' ? 10 * tricks : 10 + tricks;
   }
   if (variant.missScoring === 'plump') return 0;
   return -variant.minusPerTrick * Math.abs(bid - tricks);

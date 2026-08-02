@@ -1,13 +1,23 @@
 import { useMemo, useState } from 'preact/hooks';
-import { buildLadder, clampStart, MAX_PLAYERS, MIN_PLAYERS, maxStartFor } from '../game/ladder';
+import {
+  buildLadder,
+  canDeal,
+  cardsNeeded,
+  DECK_SIZE,
+  defaultStartFor,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  maxStartFor,
+} from '../game/ladder';
 import { createGame } from '../game/reducer';
 import { DEFAULT_VARIANT } from '../game/types';
-import type { Game, LadderMode, MissScoring } from '../game/types';
+import type { ExactScoring, Game, LadderMode, MissScoring } from '../game/types';
 
 type Props = { onCreate: (game: Game) => void };
 
 export function Setup({ onCreate }: Props) {
   const [names, setNames] = useState<string[]>(['', '']);
+  const [exactScoring, setExactScoring] = useState<ExactScoring>(DEFAULT_VARIANT.exactScoring);
   const [zeroBidPoints, setZeroBidPoints] = useState(DEFAULT_VARIANT.zeroBidPoints);
   const [missScoring, setMissScoring] = useState<MissScoring>(DEFAULT_VARIANT.missScoring);
   const [minusPerTrick, setMinusPerTrick] = useState(DEFAULT_VARIANT.minusPerTrick);
@@ -17,14 +27,18 @@ export function Setup({ onCreate }: Props) {
 
   const playerCount = names.length;
   const maxStart = maxStartFor(playerCount);
-  const start = customStart === null ? maxStart : clampStart(customStart, playerCount);
+  // What the scorekeeper asked for, not what we wish they had asked for.
+  const requested = customStart ?? defaultStartFor(playerCount);
+  const dealable = canDeal(playerCount, requested);
+  const start = dealable ? requested : maxStart;
+
   const ladder = useMemo(
     () => buildLadder(playerCount, ladderMode, start),
     [playerCount, ladderMode, start],
   );
 
   const filled = names.filter((name) => name.trim().length > 0).length;
-  const canStart = playerCount >= MIN_PLAYERS && filled >= MIN_PLAYERS;
+  const canStart = playerCount >= MIN_PLAYERS && filled >= MIN_PLAYERS && dealable;
 
   const setName = (index: number, value: string) =>
     setNames((current) => current.map((name, i) => (i === index ? value : name)));
@@ -50,7 +64,7 @@ export function Setup({ onCreate }: Props) {
     onCreate(
       createGame({
         names,
-        variant: { zeroBidPoints, missScoring, minusPerTrick, dealerRuleWarning },
+        variant: { exactScoring, zeroBidPoints, missScoring, minusPerTrick, dealerRuleWarning },
         ladderMode,
         ladderStart: start,
       }),
@@ -110,6 +124,23 @@ export function Setup({ onCreate }: Props) {
       <details class="rules">
         <summary>Husregler</summary>
         <div class="rules__body">
+          <div class="rules__group">
+            <label>Rätt bud</label>
+            <div class="choice">
+              <button type="button" aria-pressed={exactScoring === 'plus'} onClick={() => setExactScoring('plus')}>
+                10 + stick
+              </button>
+              <button type="button" aria-pressed={exactScoring === 'times'} onClick={() => setExactScoring('times')}>
+                10 × stick
+              </button>
+            </div>
+            <p class="hint small">
+              {exactScoring === 'plus'
+                ? 'Bud 3 som klaras ger 13 p.'
+                : 'Bud 3 som klaras ger 30 p. Bud 1 ger 10 p.'}
+            </p>
+          </div>
+
           <div class="rules__group">
             <label>Klarat nollbud</label>
             <div class="choice">
@@ -180,17 +211,28 @@ export function Setup({ onCreate }: Props) {
             </div>
             <div class="row">
               <input
-                class="number-input"
+                class={dealable ? 'number-input' : 'number-input number-input--bad'}
                 type="number"
                 inputMode="numeric"
                 min={1}
                 max={maxStart}
-                value={start}
+                value={requested}
                 aria-label="Antal kort i första rundan"
-                onInput={(event) => setCustomStart(Number((event.target as HTMLInputElement).value) || 1)}
+                aria-invalid={!dealable}
+                onInput={(event) => {
+                  const raw = (event.target as HTMLInputElement).value;
+                  setCustomStart(raw === '' ? null : Math.floor(Number(raw)));
+                }}
               />
-              <span class="hint">kort i första rundan (max {maxStart} med {playerCount} spelare)</span>
+              <span class="hint">kort i första rundan</span>
             </div>
+            <p class={dealable ? 'hint small' : 'hint small hint--warn'}>
+              {dealable
+                ? `${playerCount} spelare × ${requested} kort = ${cardsNeeded(playerCount, requested)} av ${DECK_SIZE} kort.`
+                : requested < 1 || !Number.isInteger(requested)
+                  ? 'Ange minst 1 kort.'
+                  : `Går inte: ${playerCount} × ${requested} = ${cardsNeeded(playerCount, requested)} kort, leken har ${DECK_SIZE}. Max ${maxStart} kort med ${playerCount} spelare.`}
+            </p>
           </div>
 
           <div class="rules__group">
@@ -218,7 +260,11 @@ export function Setup({ onCreate }: Props) {
       <button type="submit" class="btn btn--primary btn--block btn--lg" disabled={!canStart}>
         Starta spelet
       </button>
-      {!canStart && <p class="hint small" style="text-align:center">Fyll i minst två namn.</p>}
+      {!canStart && (
+        <p class="hint small" style="text-align:center">
+          {filled < MIN_PLAYERS ? 'Fyll i minst två namn.' : 'Justera antalet kort — leken räcker inte.'}
+        </p>
+      )}
     </form>
   );
 }

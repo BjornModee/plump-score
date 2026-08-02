@@ -5,6 +5,7 @@ import { buildLadder } from './ladder';
 import type { Game, Variant } from './types';
 
 const plumpVariant: Variant = {
+  exactScoring: 'plus',
   zeroBidPoints: 10,
   missScoring: 'plump',
   minusPerTrick: 3,
@@ -14,6 +15,7 @@ const plumpVariant: Variant = {
 
 const minusVariant: Variant = { ...plumpVariant, missScoring: 'minus', minusPerTrick: 3 };
 const fiveZeroVariant: Variant = { ...plumpVariant, zeroBidPoints: 5 };
+const timesVariant: Variant = { ...plumpVariant, exactScoring: 'times' };
 
 describe('scoreEntry — exact bids', () => {
   it('awards 10 + tricks taken', () => {
@@ -32,6 +34,40 @@ describe('scoreEntry — exact bids', () => {
     for (let n = 0; n <= 10; n++) {
       expect(scoreEntry(n, n, plumpVariant)).toBe(scoreEntry(n, n, minusVariant));
     }
+  });
+});
+
+describe('scoreEntry — the 10 × stick house rule', () => {
+  it('pays ten per trick instead of ten plus tricks', () => {
+    expect(scoreEntry(3, 3, timesVariant)).toBe(30);
+    expect(scoreEntry(5, 5, timesVariant)).toBe(50);
+    expect(scoreEntry(1, 1, timesVariant)).toBe(10);
+  });
+
+  it('leaves the zero bid to its own rule', () => {
+    expect(scoreEntry(0, 0, timesVariant)).toBe(10);
+    expect(scoreEntry(0, 0, { ...timesVariant, zeroBidPoints: 5 })).toBe(5);
+  });
+
+  it('changes nothing about missing the bid', () => {
+    expect(scoreEntry(3, 2, timesVariant)).toBe(0);
+    expect(scoreEntry(3, 2, { ...timesVariant, missScoring: 'minus' })).toBe(-3);
+  });
+
+  it('overtakes the additive rule from bid two upwards', () => {
+    expect(scoreEntry(1, 1, timesVariant)).toBeLessThan(scoreEntry(1, 1, plumpVariant));
+    expect(scoreEntry(2, 2, timesVariant)).toBeGreaterThan(scoreEntry(2, 2, plumpVariant));
+    for (let bid = 2; bid <= 10; bid++) {
+      expect(scoreEntry(bid, bid, timesVariant)).toBe(10 * bid);
+    }
+  });
+
+  it('keeps games saved before the rule existed on the additive scale', () => {
+    // Older saved variants have no exactScoring field at all.
+    const legacy = { ...plumpVariant } as Partial<Variant>;
+    delete legacy.exactScoring;
+    expect(scoreEntry(4, 4, legacy as Variant)).toBe(14);
+    expect(scoreEntry(0, 0, legacy as Variant)).toBe(10);
   });
 });
 
@@ -56,24 +92,34 @@ describe('scoreEntry — missed bids', () => {
 
 describe('scoreEntry — every variant combination', () => {
   const zeroPoints = [10, 5, 7];
+  const exactRules: Variant['exactScoring'][] = ['plus', 'times'];
   const missRules: Variant['missScoring'][] = ['plump', 'minus'];
   const perTrick = [1, 3, 5];
 
   it('never awards points for a miss under the plump rule, and never positive points under minus', () => {
     for (const zeroBidPoints of zeroPoints) {
-      for (const missScoring of missRules) {
-        for (const minusPerTrick of perTrick) {
-          const variant: Variant = { ...plumpVariant, zeroBidPoints, missScoring, minusPerTrick };
-          for (let bid = 0; bid <= 10; bid++) {
-            for (let tricks = 0; tricks <= 10; tricks++) {
-              const points = scoreEntry(bid, tricks, variant);
-              if (bid === tricks) {
-                expect(points).toBe(bid === 0 ? zeroBidPoints : 10 + tricks);
-              } else if (missScoring === 'plump') {
-                expect(points).toBe(0);
-              } else {
-                expect(points).toBe(-minusPerTrick * Math.abs(bid - tricks));
-                expect(points).toBeLessThan(0);
+      for (const exactScoring of exactRules) {
+        for (const missScoring of missRules) {
+          for (const minusPerTrick of perTrick) {
+            const variant: Variant = {
+              ...plumpVariant,
+              zeroBidPoints,
+              exactScoring,
+              missScoring,
+              minusPerTrick,
+            };
+            for (let bid = 0; bid <= 10; bid++) {
+              for (let tricks = 0; tricks <= 10; tricks++) {
+                const points = scoreEntry(bid, tricks, variant);
+                if (bid === tricks) {
+                  const made = exactScoring === 'times' ? 10 * tricks : 10 + tricks;
+                  expect(points).toBe(bid === 0 ? zeroBidPoints : made);
+                } else if (missScoring === 'plump') {
+                  expect(points).toBe(0);
+                } else {
+                  expect(points).toBe(-minusPerTrick * Math.abs(bid - tricks));
+                  expect(points).toBeLessThan(0);
+                }
               }
             }
           }

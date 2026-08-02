@@ -98,18 +98,32 @@
 }
 
 .round-head__cards {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 66px;
   flex: none;
   border: 2px solid var(--accent);
   border-radius: 8px;
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.round-head__cards b {
   font-size: 1.6rem;
   font-weight: 750;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
+}
+
+.round-head__cards span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -662,6 +676,11 @@ details.rules[open] > summary::after {
 
 .rules__group > label {
   font-weight: 600;
+}
+
+.number-input--bad {
+  border-color: var(--warn);
+  background: var(--warn-soft);
 }
 
 .number-input {

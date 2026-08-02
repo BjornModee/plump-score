@@ -95,7 +95,7 @@ describe('setup screen', () => {
   it('starts the game when the start button is pressed', () => {
     startGame(['Anna', 'Björn']);
     expect(host.textContent).toContain('Runda 1 av 10');
-    expect(host.textContent).toContain('Lägg bud');
+    expect(host.textContent).toContain('Bud: 0 av 10 stick');
     expect(all('.prow')).toHaveLength(2);
   });
 
@@ -116,6 +116,126 @@ describe('setup screen', () => {
     }
     expect(all('input[type=text]')).toHaveLength(7);
     expect(byText<HTMLButtonElement>('button', 'Lägg till spelare').disabled).toBe(true);
+  });
+});
+
+describe('card count', () => {
+  const cardField = () => one('input[aria-label="Antal kort i första rundan"]') as HTMLInputElement;
+
+  function namesFilled() {
+    mount();
+    const inputs = all('input[type=text]') as HTMLInputElement[];
+    typeInto(inputs[0]!, 'Anna');
+    typeInto(inputs[1]!, 'Björn');
+  }
+
+  it('offers ten by default and shows the deck arithmetic', () => {
+    namesFilled();
+    expect(cardField().value).toBe('10');
+    expect(host.textContent).toContain('2 spelare × 10 kort = 20 av 52 kort');
+  });
+
+  it('accepts a start well above ten when only two are playing', () => {
+    namesFilled();
+    typeInto(cardField(), '26');
+    expect(host.textContent).toContain('52 av 52 kort');
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(false);
+
+    fire(one('form')!, 'submit');
+    expect(host.textContent).toContain('Runda 1 av 26');
+    expect(one('.round-head__cards')!.textContent).toContain('26');
+  });
+
+  it('explains the arithmetic when the deck cannot cover the request', () => {
+    namesFilled();
+    typeInto(cardField(), '27');
+    expect(host.textContent).toContain('Går inte: 2 × 27 = 54 kort, leken har 52');
+    expect(host.textContent).toContain('Max 26 kort med 2 spelare');
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(true);
+  });
+
+  it('recovers once the request fits again', () => {
+    namesFilled();
+    typeInto(cardField(), '99');
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(true);
+    typeInto(cardField(), '12');
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(false);
+  });
+
+  it('turns a start that fitted a small table into a warning when seats are added', () => {
+    namesFilled();
+    typeInto(cardField(), '20'); // fine for two
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(false);
+
+    fire(byText('button', 'Lägg till spelare'), 'click');
+    typeInto((all('input[type=text]') as HTMLInputElement[])[2]!, 'Cissi');
+    expect(host.textContent).toContain('Går inte: 3 × 20 = 60 kort');
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(true);
+  });
+
+  it('rejects an empty or zero card count', () => {
+    namesFilled();
+    typeInto(cardField(), '0');
+    expect(host.textContent).toContain('Ange minst 1 kort');
+    expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(true);
+  });
+});
+
+describe('dealer and förhand', () => {
+  it('marks the dealer and the seat to their left', () => {
+    startGame(['Anna', 'Björn', 'Cissi']);
+    const rows = all('.prow');
+    expect(rows[0]!.textContent).toContain('Given');
+    expect(rows[1]!.textContent).toContain('Förhand');
+    expect(rows[2]!.textContent).not.toContain('Förhand');
+    expect(host.textContent).toContain('Björn börjar bjuda');
+  });
+
+  it('moves both round the table as the deal rotates', () => {
+    startGame(['Anna', 'Björn', 'Cissi']);
+    for (let seat = 0; seat < 3; seat++) bump(seat, 1);
+    fire(byText('button', 'Spela rundan'), 'click');
+    fire(all('.prow')[0]!.querySelector('.verdict button')!, 'click');
+    fire(all('.prow')[1]!.querySelector('.verdict button')!, 'click');
+    fire(byText('button', 'Klar med rundan'), 'click');
+
+    const rows = all('.prow');
+    expect(rows[1]!.textContent).toContain('Given');
+    expect(rows[2]!.textContent).toContain('Förhand');
+    expect(host.textContent).toContain('Cissi börjar bjuda');
+  });
+});
+
+describe('the card counter', () => {
+  it('says what the number means in both phases', () => {
+    startGame(['Anna', 'Björn']);
+    expect(one('.round-head__cards')!.textContent).toBe('10kort');
+
+    bump(0, 1);
+    bump(1, 1);
+    fire(byText('button', 'Spela rundan'), 'click');
+    expect(one('.round-head__cards')!.textContent).toBe('10kort');
+  });
+});
+
+describe('the 10 × stick house rule', () => {
+  it('carries the setting into the score sheet', () => {
+    mount();
+    const inputs = all('input[type=text]') as HTMLInputElement[];
+    typeInto(inputs[0]!, 'Anna');
+    typeInto(inputs[1]!, 'Björn');
+    fire(byText('button', '10 × stick'), 'click');
+    fire(one('form')!, 'submit');
+
+    bump(0, 3); // Anna bids 3
+    bump(1, 2); // Björn bids 2
+    fire(byText('button', 'Spela rundan'), 'click');
+    fire(all('.prow')[0]!.querySelector('.verdict button')!, 'click');
+    fire(byText('button', 'Klar med rundan'), 'click');
+
+    fire(byText('button', 'Protokoll'), 'click');
+    const totals = all('.sheet tfoot td').map((cell) => cell.textContent?.trim());
+    expect(totals[1]).toContain('30'); // 10 × 3, not 10 + 3
   });
 });
 

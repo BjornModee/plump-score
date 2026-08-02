@@ -52,13 +52,27 @@ Varje poäng i appen härleds från en ren funktion:
 
 ```ts
 score(bid, tricks, variant) =>
-  bid === tricks ? (bid === 0 ? variant.zeroBidPoints : 10 + tricks)
-  : variant.missScoring === 'plump' ? 0
-  : -variant.minusPerTrick * Math.abs(bid - tricks)
+  bid === tricks
+    ? bid === 0
+      ? variant.zeroBidPoints
+      : variant.exactScoring === 'times' ? 10 * tricks : 10 + tricks
+    : variant.missScoring === 'plump' ? 0
+    : -variant.minusPerTrick * Math.abs(bid - tricks)
 ```
 
 Därför är det gratis att rätta en gammal runda — ändra rutan, allt nedströms
 räknas om. Det är också appens ångra-funktion.
+
+Nya husregler läggs till som fält på `Variant`, aldrig som grenar i UI:t. Sparade
+spel från före en ny regel saknar fältet och faller tillbaka på det gamla
+beteendet — `exactScoring` är testad just så.
+
+### Kortstegen begränsas av leken, inte av vanan
+
+`maxStartFor(n)` är rent `floor(52 / n)`: två spelare kan börja på 26 kort, sju
+på 7. Tio kort är bara förslaget (`defaultStartFor`). Setup-skärmen räknar
+`spelare × kort` mot 52 och säger vad som inte går, i stället för att tyst
+klippa värdet.
 
 ### Appen stoppar aldrig inmatning
 
