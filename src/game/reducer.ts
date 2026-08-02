@@ -93,6 +93,16 @@ function withEntry(
   return { ...game, rounds, updatedAt: Date.now() };
 }
 
+/**
+ * Reducer for the island, where there is no game until setup finishes or a
+ * saved one loads. 'replace' has to be handled before the null check — it is
+ * the action that installs the game in the first place.
+ */
+export function sessionReducer(game: Game | null, action: Action): Game | null {
+  if (action.type === 'replace') return action.game;
+  return game ? gameReducer(game, action) : game;
+}
+
 export function gameReducer(game: Game, action: Action): Game {
   switch (action.type) {
     case 'setBid':

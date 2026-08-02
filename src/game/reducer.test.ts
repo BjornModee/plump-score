@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGame, gameReducer, rematch } from './reducer';
+import { createGame, gameReducer, rematch, sessionReducer } from './reducer';
 import { plumpsFor, standings, totalFor } from './score';
 import type { Action } from './reducer';
 import type { Game } from './types';
@@ -178,6 +178,35 @@ describe('rematch', () => {
     expect(next.currentRound).toBe(0);
     expect(next.phase).toBe('bidding');
     expect(next.rounds[0]!.entries[game.players[0]!.id]).toEqual({ bid: null, tricks: null });
+  });
+});
+
+describe('sessionReducer — the island starts with no game at all', () => {
+  it('installs the game created by the setup screen', () => {
+    const created = createGame({ names: ['Anna', 'Björn'] });
+    expect(sessionReducer(null, { type: 'replace', game: created })).toBe(created);
+  });
+
+  it('installs a game resumed from storage', () => {
+    const saved = createGame({ names: ['Anna', 'Björn'] });
+    const restored: Game = JSON.parse(JSON.stringify(saved));
+    expect(sessionReducer(null, { type: 'replace', game: restored })).toEqual(saved);
+  });
+
+  it('ignores gameplay actions until a game exists', () => {
+    expect(sessionReducer(null, { type: 'startRound' })).toBeNull();
+    expect(sessionReducer(null, { type: 'setBid', round: 0, playerId: 'x', value: 1 })).toBeNull();
+  });
+
+  it('delegates to the game reducer once there is a game', () => {
+    const game = createGame({ names: ['Anna', 'Björn'] });
+    expect(sessionReducer(game, { type: 'startRound' })!.phase).toBe('result');
+  });
+
+  it('swaps one game for another on rematch', () => {
+    const first = createGame({ names: ['Anna', 'Björn'] });
+    const second = rematch(first);
+    expect(sessionReducer(first, { type: 'replace', game: second })).toBe(second);
   });
 });
 

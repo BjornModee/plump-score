@@ -4,20 +4,14 @@ import { Finish } from './Finish';
 import { ResultPhase } from './ResultPhase';
 import { ScoreSheet } from './ScoreSheet';
 import { Setup } from './Setup';
-import { gameReducer, rematch } from '../game/reducer';
+import { rematch, sessionReducer } from '../game/reducer';
 import { loadGame, saveGame } from '../game/storage';
-import type { Action } from '../game/reducer';
 import type { Game as GameState } from '../game/types';
 
 type Tab = 'round' | 'sheet';
 
-/** Null until the island has looked in storage; then either setup or a game. */
-function rootReducer(state: GameState | null, action: Action): GameState | null {
-  return state ? gameReducer(state, action) : state;
-}
-
 export function Game() {
-  const [game, dispatch] = useReducer(rootReducer, null);
+  const [game, dispatch] = useReducer(sessionReducer, null);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>('round');
 
