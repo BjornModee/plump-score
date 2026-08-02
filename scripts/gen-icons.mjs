@@ -15,10 +15,10 @@ const mark = ({ bleed = false } = {}) => {
   const scale = bleed ? 0.68 : 1;
   const offset = (1 - scale) * 32;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" ${bleed ? '' : 'rx="14"'} fill="#16442f"/>
+  <rect width="64" height="64" ${bleed ? '' : 'rx="14"'} fill="#17518c"/>
   <g transform="translate(${offset} ${offset}) scale(${scale})">
-    <rect x="16" y="12" width="32" height="40" rx="5" fill="#fffdf8"/>
-    <path d="M22 22h20M22 32h20M22 42h20" stroke="#ded7c9" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="16" y="12" width="32" height="40" rx="5" fill="#ffffff"/>
+    <path d="M22 22h20M22 32h20M22 42h20" stroke="#d3dde9" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M19 45L45 19" stroke="#b3261e" stroke-width="5" stroke-linecap="round"/>
   </g>
 </svg>`;

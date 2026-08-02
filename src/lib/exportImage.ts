@@ -2,12 +2,12 @@ import { isPlump, plumpsFor, scoreOf, standings, totals } from '../game/score';
 import type { Game } from '../game/types';
 
 /** The export is always paper-coloured — it ends up in a group chat, not in the app. */
-const PAPER = '#fffdf8';
-const INK = '#1b1a17';
-const DIM = '#6c675e';
-const LINE = '#dfd8ca';
-const BAND = '#efeae0';
-const GREEN = '#16442f';
+const PAPER = '#ffffff';
+const INK = '#15202d';
+const DIM = '#5a6b7e';
+const LINE = '#d3dde9';
+const BAND = '#e5ecf5';
+const ACCENT = '#17518c';
 const RED = '#b3261e';
 
 const FONT = "600 15px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -152,7 +152,7 @@ export function drawSheet(canvas: HTMLCanvasElement, game: Game): void {
     const cx = left + ROUND_COL + colWidth * index + colWidth / 2;
     const plumps = plumpsFor(game, player.id);
     context.font = FONT_TOTAL;
-    context.fillStyle = player.id === winner?.playerId && game.phase === 'finished' ? GREEN : INK;
+    context.fillStyle = player.id === winner?.playerId && game.phase === 'finished' ? ACCENT : INK;
     context.fillText(String(sums[player.id] ?? 0), cx, totalY + TOTAL_H / 2 - 2);
     if (plumps > 0) {
       context.font = FONT_SMALL;

@@ -135,6 +135,20 @@ describe('card count', () => {
     expect(host.textContent).toContain('2 spelare × 10 kort = 20 av 52 kort');
   });
 
+  it('always states the deck limit for the current table size', () => {
+    namesFilled();
+    expect(host.textContent).toContain('max 26');
+
+    fire(byText('button', 'Lägg till spelare'), 'click');
+    typeInto((all('input[type=text]') as HTMLInputElement[])[2]!, 'Cissi');
+    expect(host.textContent).toContain('max 17'); // 52 / 3, rounded down
+    expect(cardField().max).toBe('17');
+
+    fire(byText('button', 'Lägg till spelare'), 'click');
+    typeInto((all('input[type=text]') as HTMLInputElement[])[3]!, 'David');
+    expect(host.textContent).toContain('max 13'); // 52 / 4
+  });
+
   it('accepts a start well above ten when only two are playing', () => {
     namesFilled();
     typeInto(cardField(), '26');

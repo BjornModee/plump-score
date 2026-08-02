@@ -1,23 +1,24 @@
 /* Plump — design tokens and shared primitives.
-   Paper-and-ink in light mode, card-table felt in dark. */
+   Cool paper in light mode, deep blue table in dark. The plump itself stays
+   red: it is the pen stroke on the sheet, not part of the theme. */
 
 :root {
   color-scheme: light dark;
 
-  --bg: #f6f3ec;
-  --surface: #fffdf8;
-  --surface-2: #efeae0;
-  --text: #1b1a17;
-  --text-dim: #6c675e;
-  --line: #ded7c9;
-  --line-strong: #c6bda9;
-  --accent: #16442f;
+  --bg: #f1f5fa;
+  --surface: #ffffff;
+  --surface-2: #e5ecf5;
+  --text: #15202d;
+  --text-dim: #5a6b7e;
+  --line: #d3dde9;
+  --line-strong: #b3c2d4;
+  --accent: #17518c;
   --accent-text: #ffffff;
-  --accent-soft: #e2ede6;
+  --accent-soft: #dce8f6;
   --warn: #8a5a00;
   --warn-soft: #fbf0d8;
   --ink: #b3261e;
-  --shadow: 0 1px 2px rgb(27 26 23 / 8%), 0 4px 16px rgb(27 26 23 / 6%);
+  --shadow: 0 1px 2px rgb(21 32 45 / 8%), 0 4px 16px rgb(21 32 45 / 6%);
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -30,16 +31,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1512;
-    --surface: #161d19;
-    --surface-2: #1f2823;
-    --text: #eef2ef;
-    --text-dim: #9aa8a0;
-    --line: #2b3630;
-    --line-strong: #3c4a42;
-    --accent: #4ea87a;
-    --accent-text: #06120c;
-    --accent-soft: #17291f;
+    --bg: #0c1520;
+    --surface: #131e2b;
+    --surface-2: #1c2937;
+    --text: #e8eff7;
+    --text-dim: #92a4b8;
+    --line: #26364a;
+    --line-strong: #384b63;
+    --accent: #5da8e8;
+    --accent-text: #06121e;
+    --accent-soft: #15293c;
     --warn: #e0b050;
     --warn-soft: #2a2113;
     --ink: #ff7264;

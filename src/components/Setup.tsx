@@ -228,9 +228,9 @@ export function Setup({ onCreate }: Props) {
             </div>
             <p class={dealable ? 'hint small' : 'hint small hint--warn'}>
               {dealable
-                ? `${playerCount} spelare × ${requested} kort = ${cardsNeeded(playerCount, requested)} av ${DECK_SIZE} kort.`
+                ? `${playerCount} spelare × ${requested} kort = ${cardsNeeded(playerCount, requested)} av ${DECK_SIZE} kort · max ${maxStart}`
                 : requested < 1 || !Number.isInteger(requested)
-                  ? 'Ange minst 1 kort.'
+                  ? `Ange minst 1 kort. Max ${maxStart} med ${playerCount} spelare.`
                   : `Går inte: ${playerCount} × ${requested} = ${cardsNeeded(playerCount, requested)} kort, leken har ${DECK_SIZE}. Max ${maxStart} kort med ${playerCount} spelare.`}
             </p>
           </div>
