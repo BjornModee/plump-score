@@ -1,5 +1,5 @@
 import { buildLadder, dealerIndexFor } from './ladder';
-import { DEFAULT_VARIANT } from './types';
+import { DEFAULT_LADDER_MODE, DEFAULT_VARIANT } from './types';
 import type { Game, LadderMode, Player, PlayerId, Round, Variant } from './types';
 
 export type Action =
@@ -36,7 +36,7 @@ export type NewGameInput = {
   ladderStart?: number;
 };
 
-export function createGame({ names, variant, ladderMode = 'down', ladderStart }: NewGameInput): Game {
+export function createGame({ names, variant, ladderMode = DEFAULT_LADDER_MODE, ladderStart }: NewGameInput): Game {
   const players: Player[] = names.map((name, index) => ({
     id: newId(),
     name: name.trim() || `Spelare ${index + 1}`,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_LADDER_MODE } from './types';
 import {
   buildLadder,
   canDeal,
@@ -99,8 +100,15 @@ describe('canDeal', () => {
 
 describe('buildLadder', () => {
   it('counts down to a single card', () => {
-    expect(buildLadder(4)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-    expect(buildLadder(7)).toEqual([7, 6, 5, 4, 3, 2, 1]);
+    expect(buildLadder(4, 'down')).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(buildLadder(7, 'down')).toEqual([7, 6, 5, 4, 3, 2, 1]);
+  });
+
+  it('walks down and back up by default', () => {
+    expect(DEFAULT_LADDER_MODE).toBe('downUp');
+    expect(buildLadder(4)).toEqual(buildLadder(4, 'downUp'));
+    expect(buildLadder(4)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(buildLadder(4)).toHaveLength(19);
   });
 
   it('walks back up without repeating the one-card round', () => {

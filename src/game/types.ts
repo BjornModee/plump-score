@@ -8,6 +8,12 @@ export type ExactScoring = 'plus' | 'times';
 /** How the card ladder is built from the starting card count. */
 export type LadderMode = 'down' | 'downUp';
 
+/**
+ * The house default: down to a single card and back up again. One constant so
+ * the setup screen and createGame cannot drift into disagreeing about it.
+ */
+export const DEFAULT_LADDER_MODE: LadderMode = 'downUp';
+
 export type Variant = {
   /** How a made bid above zero is paid. */
   exactScoring: ExactScoring;

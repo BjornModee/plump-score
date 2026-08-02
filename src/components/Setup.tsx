@@ -10,7 +10,7 @@ import {
   maxStartFor,
 } from '../game/ladder';
 import { createGame } from '../game/reducer';
-import { DEFAULT_VARIANT } from '../game/types';
+import { DEFAULT_LADDER_MODE, DEFAULT_VARIANT } from '../game/types';
 import type { ExactScoring, Game, LadderMode, MissScoring } from '../game/types';
 
 type Props = { onCreate: (game: Game) => void };
@@ -21,7 +21,7 @@ export function Setup({ onCreate }: Props) {
   const [zeroBidPoints, setZeroBidPoints] = useState(DEFAULT_VARIANT.zeroBidPoints);
   const [missScoring, setMissScoring] = useState<MissScoring>(DEFAULT_VARIANT.missScoring);
   const [minusPerTrick, setMinusPerTrick] = useState(DEFAULT_VARIANT.minusPerTrick);
-  const [ladderMode, setLadderMode] = useState<LadderMode>('down');
+  const [ladderMode, setLadderMode] = useState<LadderMode>(DEFAULT_LADDER_MODE);
   const [customStart, setCustomStart] = useState<number | null>(null);
   const [dealerRuleWarning, setDealerRuleWarning] = useState(DEFAULT_VARIANT.dealerRuleWarning);
 
@@ -36,6 +36,10 @@ export function Setup({ onCreate }: Props) {
     () => buildLadder(playerCount, ladderMode, start),
     [playerCount, ladderMode, start],
   );
+
+  // "10→1→10" reads better than nineteen numbers joined by dots.
+  const ladderShape =
+    start === 1 ? '1' : ladderMode === 'downUp' ? `${start}→1→${start}` : `${start}→1`;
 
   const filled = names.filter((name) => name.trim().length > 0).length;
   const canStart = playerCount >= MIN_PLAYERS && filled >= MIN_PLAYERS && dealable;
@@ -165,7 +169,7 @@ export function Setup({ onCreate }: Props) {
                 }
               />
             </div>
-            <p class="hint small">Rätt bud över noll ger alltid 10 + antal stick.</p>
+            <p class="hint small">Nollbudet har sin egen poäng — övriga bud följer regeln ovan.</p>
           </div>
 
           <div class="rules__group">
@@ -252,7 +256,7 @@ export function Setup({ onCreate }: Props) {
       </details>
 
       <p class="hint setup__section">
-        {ladder.length} {ladder.length === 1 ? 'runda' : 'rundor'} · {ladder.join(' · ')} kort
+        {ladder.length} {ladder.length === 1 ? 'runda' : 'rundor'} · {ladderShape} kort
       </p>
 
       <button type="submit" class="btn btn--primary btn--block btn--lg" disabled={!canStart}>

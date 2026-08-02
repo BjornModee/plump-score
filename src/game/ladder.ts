@@ -1,3 +1,4 @@
+import { DEFAULT_LADDER_MODE } from './types';
 import type { LadderMode } from './types';
 
 export const MIN_PLAYERS = 2;
@@ -38,7 +39,11 @@ export function canDeal(playerCount: number, start: number): boolean {
  * Build the round ladder. 'down' counts down to a single card; 'downUp' walks
  * back up to the start without repeating the single-card round.
  */
-export function buildLadder(playerCount: number, mode: LadderMode = 'down', start?: number): number[] {
+export function buildLadder(
+  playerCount: number,
+  mode: LadderMode = DEFAULT_LADDER_MODE,
+  start?: number,
+): number[] {
   const top = clampStart(start ?? defaultStartFor(playerCount), playerCount);
   const down: number[] = [];
   for (let cards = top; cards >= 1; cards--) down.push(cards);

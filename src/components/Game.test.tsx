@@ -94,7 +94,7 @@ describe('setup screen', () => {
 
   it('starts the game when the start button is pressed', () => {
     startGame(['Anna', 'Björn']);
-    expect(host.textContent).toContain('Runda 1 av 10');
+    expect(host.textContent).toContain('Runda 1 av 19');
     expect(host.textContent).toContain('Bud: 0 av 10 stick');
     expect(all('.prow')).toHaveLength(2);
   });
@@ -127,7 +127,7 @@ describe('setup screen', () => {
 
     expect(host.textContent).toContain('10 spelare × 5 kort = 50 av 52 kort · max 5');
     fire(one('form')!, 'submit');
-    expect(host.textContent).toContain('Runda 1 av 5');
+    expect(host.textContent).toContain('Runda 1 av 9');
     expect(all('.prow')).toHaveLength(10);
   });
 });
@@ -146,6 +146,21 @@ describe('card count', () => {
     namesFilled();
     expect(cardField().value).toBe('10');
     expect(host.textContent).toContain('2 spelare × 10 kort = 20 av 52 kort');
+  });
+
+  it('preselects the down-and-back-up ladder', () => {
+    namesFilled();
+    expect(byText<HTMLButtonElement>('button', '10→1→10').getAttribute('aria-pressed')).toBe('true');
+    expect(byText<HTMLButtonElement>('button', '10→1').getAttribute('aria-pressed')).toBe('false');
+    expect(host.textContent).toContain('19 rundor · 10→1→10 kort');
+  });
+
+  it('switches back to the plain descent on request', () => {
+    namesFilled();
+    fire(byText('button', '10→1'), 'click');
+    expect(host.textContent).toContain('10 rundor · 10→1 kort');
+    fire(one('form')!, 'submit');
+    expect(host.textContent).toContain('Runda 1 av 10');
   });
 
   it('always states the deck limit for the current table size', () => {
@@ -169,7 +184,7 @@ describe('card count', () => {
     expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(false);
 
     fire(one('form')!, 'submit');
-    expect(host.textContent).toContain('Runda 1 av 26');
+    expect(host.textContent).toContain('Runda 1 av 51');
     expect(one('.round-head__cards')!.textContent).toContain('26');
   });
 
@@ -316,7 +331,7 @@ describe('playing a round', () => {
     expect(host.textContent).toContain('Stick: 10 av 10');
 
     fire(byText('button', 'Klar med rundan'), 'click');
-    expect(host.textContent).toContain('Runda 2 av 10');
+    expect(host.textContent).toContain('Runda 2 av 19');
   });
 
   it('blocks nothing but warns when the tricks do not add up', () => {
@@ -356,7 +371,7 @@ describe('resuming', () => {
 
     mount();
 
-    expect(host.textContent).toContain('Runda 1 av 10');
+    expect(host.textContent).toContain('Runda 1 av 19');
     expect(host.textContent).toContain('Cissi');
     expect(host.textContent).toContain('Eva');
     expect(all('.prow')).toHaveLength(3);

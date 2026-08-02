@@ -10,12 +10,22 @@ function run(game: Game, actions: Action[]): Game {
 
 describe('createGame', () => {
   it('lays out the whole ladder up front with rotating dealers', () => {
-    const game = createGame({ names: ['Anna', 'Björn', 'Cissi'] });
+    const game = createGame({ names: ['Anna', 'Björn', 'Cissi'], ladderMode: 'down' });
     expect(game.rounds).toHaveLength(10);
     expect(game.rounds.map((r) => r.cardCount)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
     expect(game.rounds.slice(0, 4).map((r) => r.dealerIndex)).toEqual([0, 1, 2, 0]);
     expect(game.phase).toBe('bidding');
     expect(game.currentRound).toBe(0);
+  });
+
+  it('runs down and back up unless told otherwise', () => {
+    const game = createGame({ names: ['Anna', 'Björn', 'Cissi'] });
+    expect(game.rounds).toHaveLength(19);
+    expect(game.rounds.map((r) => r.cardCount)).toEqual([
+      10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+    // The deal keeps rotating straight through the turn at the bottom.
+    expect(game.rounds.map((r) => r.dealerIndex).slice(8, 12)).toEqual([2, 0, 1, 2]);
   });
 
   it('gives every player an empty entry in every round', () => {
@@ -42,7 +52,7 @@ describe('createGame', () => {
 
 describe('entry actions', () => {
   it('clamps a bid to the round card count', () => {
-    const game = createGame({ names: ['A', 'B'] });
+    const game = createGame({ names: ['A', 'B'], ladderMode: 'down' });
     const player = game.players[0]!.id;
     const last = game.rounds.length - 1; // 1 card
     const next = run(game, [
@@ -103,7 +113,7 @@ describe('phase flow', () => {
   });
 
   it('jumps to a past round and clamps out-of-range targets', () => {
-    const game = createGame({ names: ['A', 'B'] });
+    const game = createGame({ names: ['A', 'B'], ladderMode: 'down' });
     expect(gameReducer(game, { type: 'gotoRound', round: 4 }).currentRound).toBe(4);
     expect(gameReducer(game, { type: 'gotoRound', round: 99 }).currentRound).toBe(9);
     expect(gameReducer(game, { type: 'gotoRound', round: -2 }).currentRound).toBe(0);
@@ -148,8 +158,9 @@ describe('a full simulated game', () => {
     const table = standings(game);
     expect(table[0]!.name).toBe('Anna');
     expect(table[0]!.plumps).toBe(0);
-    // 9 rounds of bid-1-take-1 (11p) plus the 1-card round, also 11p.
-    expect(table[0]!.points).toBe(10 * 11);
+    // Every round is bid-1-take-1, worth 11p, the whole way down and back up.
+    expect(game.rounds).toHaveLength(19);
+    expect(table[0]!.points).toBe(game.rounds.length * 11);
   });
 
   it('keeps a mid-game edit of an earlier round consistent', () => {
