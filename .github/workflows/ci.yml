@@ -20,3 +20,5 @@ jobs:
       - run: npm run build
       # Fails the build if the gzipped payload outgrows the performance budget.
       - run: npm run size
+      # Fails if the service worker starts hijacking navigations or drops a page.
+      - run: npm run pwa

@@ -37,7 +37,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        navigateFallback: '/',
+        // Explicitly undefined, not omitted: @vite-pwa/astro defaults this to
+        // '/' whenever the key is absent. This is a multi-page site, not an
+        // SPA — every page is precached in its own right, and a catch-all
+        // navigation route answers /game and /regler with the home page.
+        //
+        // ?id=… is how a game is resumed. Without this the precache lookup for
+        // /game?id=abc misses (the id is part of the key), so the request would
+        // fall through to the network and fail offline.
+        ignoreURLParametersMatching: [/^id$/],
+        navigateFallback: undefined,
       },
       devOptions: { enabled: false },
     }),
