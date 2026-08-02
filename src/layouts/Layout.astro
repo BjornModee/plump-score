@@ -1,0 +1,58 @@
+---
+import { pwaInfo } from 'virtual:pwa-info';
+import '../styles/global.css';
+import '../styles/game.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** The game view manages its own full-height chrome. */
+  bare?: boolean;
+}
+
+const {
+  title,
+  description = 'Protokoll för kortspelet Plump — bud, stick, poäng och plumpar, direkt i mobilen.',
+  bare = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#16442f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Plump" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>{title}</title>
+    {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
+    {pwaInfo?.registerSW?.scriptTag && <Fragment set:html={pwaInfo.registerSW.scriptTag} />}
+  </head>
+  <body>
+    {
+      bare ? (
+        <slot />
+      ) : (
+        <div class="page">
+          <header class="site-header">
+            <a class="brand" href="/">
+              Plump<span class="brand__mark">✗</span>
+            </a>
+            <a class="btn btn--ghost" href="/regler">Regler</a>
+          </header>
+          <main>
+            <slot />
+          </main>
+          <footer class="site-footer">
+            Fungerar offline · inga konton · inget nät
+          </footer>
+        </div>
+      )
+    }
+  </body>
+</html>

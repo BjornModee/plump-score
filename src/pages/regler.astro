@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Regler — Plump"
+  description="Reglerna för kortspelet Plump: bud, stick, poäng, plumpar och vanliga husregler."
+>
+  <article class="prose">
+    <h1>Plump</h1>
+    <p class="hint">
+      2–7 spelare, en vanlig kortlek. Appen räknar poängen — här står vad den räknar på.
+    </p>
+
+    <h2>Så går en runda till</h2>
+    <ol>
+      <li>Givaren delar ut lika många kort till alla. Första rundan tio kort, sedan ett färre varje runda ned till ett.</li>
+      <li>Alla säger sitt <strong>bud</strong>: hur många stick de tänker ta.</li>
+      <li>Rundan spelas.</li>
+      <li>Antalet tagna <strong>stick</strong> skrivs upp och poängen räknas.</li>
+      <li>Given går ett steg medsols.</li>
+    </ol>
+
+    <h2>Poäng</h2>
+    <table>
+      <thead>
+        <tr><th>Utfall</th><th>Poäng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Exakt rätt bud</td><td>10 + antal tagna stick (bud 4, fyra stick → 14 p)</td></tr>
+        <tr><td>Klarat nollbud</td><td>10 p</td></tr>
+        <tr><td>Fel antal stick</td><td>0 p och en <strong>plump</strong></td></tr>
+      </tbody>
+    </table>
+    <p>
+      Det spelar ingen roll om du tar för många eller för få — allt utom exakt rätt är
+      en plump. Den som har flest poäng efter sista rundan vinner. Plumparna räknas
+      som skiljetecken vid lika poäng, och som skamstatistik resten av kvällen.
+    </p>
+
+    <h2>Husregler appen stödjer</h2>
+    <table>
+      <thead>
+        <tr><th>Regel</th><th>Alternativ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Klarat nollbud</td><td>10 p, 5 p eller valfritt antal</td></tr>
+        <tr><td>Missat bud</td><td>0 p + plump, eller minuspoäng per stick fel</td></tr>
+        <tr><td>Kortstege</td><td>10→1, 10→1→10, eller egen start</td></tr>
+        <tr><td>Givarens bud</td><td>Varning när buden går jämnt ut</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Med 6 spelare börjar stegen på 8 kort och med 7 spelare på 7 — annars räcker
+      inte leken. Appen räknar ut stegen åt dig.
+    </p>
+
+    <h2>Appen stoppar dig aldrig</h2>
+    <p>
+      Om buden går jämnt ut eller om sticken inte summerar till antalet kort får du en
+      varning, aldrig ett stopp. Vad som faktiskt hände vid bordet vinner alltid över
+      vad appen tror. Alla rutor i protokollet går att trycka på och rätta i efterhand —
+      totalerna räknas om direkt.
+    </p>
+
+    <p style="margin-top:28px">
+      <a class="btn btn--primary" href="/game">Starta ett spel</a>
+    </p>
+  </article>
+</Layout>

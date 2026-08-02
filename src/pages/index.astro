@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SavedGames } from '../components/SavedGames';
+---
+
+<Layout title="Plump — protokoll för kortspelet">
+  <h1>Håll koll på plumparna</h1>
+  <p class="hint">
+    Bud, stick och poäng räknas åt dig. En telefon vid bordet räcker — allt sparas
+    i mobilen och fungerar utan nät.
+  </p>
+
+  <a class="btn btn--primary btn--block btn--lg" href="/game" style="margin:22px 0 30px">
+    Nytt spel
+  </a>
+
+  <h2 style="margin-bottom:12px">Sparade spel</h2>
+  <SavedGames client:idle />
+</Layout>
