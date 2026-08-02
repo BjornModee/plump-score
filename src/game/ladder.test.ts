@@ -23,6 +23,14 @@ describe('maxStartFor — what the deck allows, not what is customary', () => {
     expect(maxStartFor(5)).toBe(10);
     expect(maxStartFor(6)).toBe(8);
     expect(maxStartFor(7)).toBe(7);
+    expect(maxStartFor(20)).toBe(2);
+  });
+
+  it('leaves a single card each at the largest possible table', () => {
+    expect(MAX_PLAYERS).toBe(52);
+    expect(maxStartFor(52)).toBe(1);
+    expect(canDeal(52, 1)).toBe(true);
+    expect(canDeal(52, 2)).toBe(false);
   });
 
   it('never allows more cards than the deck holds', () => {
@@ -43,6 +51,23 @@ describe('defaultStartFor', () => {
   it('drops to the deck limit for 6 and 7 players', () => {
     expect(defaultStartFor(6)).toBe(8);
     expect(defaultStartFor(7)).toBe(7);
+  });
+
+  it('collapses to a single card once the table gets big', () => {
+    expect(defaultStartFor(30)).toBe(1);
+    expect(defaultStartFor(52)).toBe(1);
+  });
+});
+
+describe('the largest possible table', () => {
+  it('plays exactly one round of one card', () => {
+    const ladder = buildLadder(52);
+    expect(ladder).toEqual([1]);
+  });
+
+  it('cannot be stretched by asking for more cards or a longer ladder', () => {
+    expect(buildLadder(52, 'down', 5)).toEqual([1]);
+    expect(buildLadder(52, 'downUp')).toEqual([1]);
   });
 });
 

@@ -576,7 +576,7 @@
 }
 
 .setup__seat {
-  width: 26px;
+  width: 32px; /* fits "52." */
   flex: none;
   color: var(--text-dim);
   font-size: 0.85rem;

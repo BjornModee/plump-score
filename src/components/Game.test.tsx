@@ -107,15 +107,28 @@ describe('setup screen', () => {
     expect(window.location.search).toBe(`?id=${saved[0]!.id}`);
   });
 
-  it('caps the table at seven players', () => {
+  it('caps the table where the deck runs out, at 52 players', () => {
     mount();
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < 60; index++) {
       const add = byText<HTMLButtonElement>('button', 'Lägg till spelare');
       if (add.disabled) break;
       fire(add, 'click');
     }
-    expect(all('input[type=text]')).toHaveLength(7);
+    expect(all('input[type=text]')).toHaveLength(52);
     expect(byText<HTMLButtonElement>('button', 'Lägg till spelare').disabled).toBe(true);
+  });
+
+  it('lets a big table past the old seven-player cap', () => {
+    mount();
+    for (let index = 0; index < 8; index++) fire(byText('button', 'Lägg till spelare'), 'click');
+    const inputs = all('input[type=text]') as HTMLInputElement[];
+    expect(inputs).toHaveLength(10);
+    inputs.forEach((input, index) => typeInto(input, `Spelare ${index + 1}`));
+
+    expect(host.textContent).toContain('10 spelare × 5 kort = 50 av 52 kort · max 5');
+    fire(one('form')!, 'submit');
+    expect(host.textContent).toContain('Runda 1 av 5');
+    expect(all('.prow')).toHaveLength(10);
   });
 });
 
@@ -192,6 +205,40 @@ describe('card count', () => {
     typeInto(cardField(), '0');
     expect(host.textContent).toContain('Ange minst 1 kort');
     expect(byText<HTMLButtonElement>('button', 'Starta spelet').disabled).toBe(true);
+  });
+});
+
+describe('the 52-player extreme', () => {
+  it('plays a single one-card round and finishes', () => {
+    mount();
+    for (let index = 0; index < 50; index++) fire(byText('button', 'Lägg till spelare'), 'click');
+    const inputs = all('input[type=text]') as HTMLInputElement[];
+    expect(inputs).toHaveLength(52);
+    inputs.forEach((input, index) => typeInto(input, `S${index + 1}`));
+
+    expect(host.textContent).toContain('1 runda · 1 kort');
+    fire(one('form')!, 'submit');
+    expect(host.textContent).toContain('Runda 1 av 1');
+    expect(one('.round-head__cards')!.textContent).toBe('1kort');
+
+    // One card, one trick: the winner bids 1 and everyone else bids 0.
+    bump(0, 1);
+    all('.prow')
+      .slice(1)
+      .forEach((_, index) => {
+        const minus = all('.prow')[index + 1]!.querySelectorAll('.stepper button')[0]!;
+        fire(minus, 'click'); // − commits 0 from blank
+      });
+
+    fire(byText('button', 'Spela rundan'), 'click');
+    // ✓ everyone but the last seat; that one is forced by the round total.
+    for (let seat = 0; seat < 51; seat++) {
+      fire(all('.prow')[seat]!.querySelector('.verdict button')!, 'click');
+    }
+    expect(host.textContent).toContain('Stick: 1 av 1');
+
+    fire(byText('button', 'Klar med rundan'), 'click');
+    expect(host.textContent).toContain('Slutresultat');
   });
 });
 

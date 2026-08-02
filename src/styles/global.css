@@ -266,15 +266,10 @@ input {
 .brand {
   display: inline-flex;
   align-items: baseline;
-  gap: 8px;
   text-decoration: none;
   font-weight: 750;
   font-size: 1.4rem;
   letter-spacing: -0.02em;
-}
-
-.brand__mark {
-  color: var(--ink);
 }
 
 .site-footer {

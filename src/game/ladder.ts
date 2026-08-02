@@ -1,13 +1,20 @@
 import type { LadderMode } from './types';
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 7;
 export const DECK_SIZE = 52;
+
+/**
+ * The deck is the only limit on table size. At 52 players everyone gets one
+ * card, the ladder is [1], and the game is a single round — past that there is
+ * nothing left to deal.
+ */
+export const MAX_PLAYERS = DECK_SIZE;
+
 const PREFERRED_START = 10;
 
 /**
  * Most cards the table can physically be dealt — purely what the deck allows.
- * 2 players can start at 26, 7 players at 7.
+ * 2 players can start at 26, 7 at 7, 52 at 1.
  */
 export function maxStartFor(playerCount: number): number {
   return Math.max(1, Math.floor(DECK_SIZE / playerCount));

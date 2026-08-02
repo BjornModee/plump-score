@@ -74,9 +74,7 @@ export function Setup({ onCreate }: Props) {
   return (
     <form class="page" onSubmit={submit}>
       <header class="site-header">
-        <a class="brand" href="/">
-          Plump<span class="brand__mark">✗</span>
-        </a>
+        <a class="brand" href="/">Plump</a>
       </header>
 
       <h1>Nytt spel</h1>
@@ -254,7 +252,7 @@ export function Setup({ onCreate }: Props) {
       </details>
 
       <p class="hint setup__section">
-        {ladder.length} rundor · {ladder.join(' · ')} kort
+        {ladder.length} {ladder.length === 1 ? 'runda' : 'rundor'} · {ladder.join(' · ')} kort
       </p>
 
       <button type="submit" class="btn btn--primary btn--block btn--lg" disabled={!canStart}>
